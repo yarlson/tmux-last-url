@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+awk '
+{
+  line = $0
+  while (match(line, /(^|[^[:alnum:]_@.\/-])(https?:\/\/|www\.)[^[:space:]<>"'\''`]+/)) {
+    url = substr(line, RSTART, RLENGTH)
+    if (url !~ /^(https?:\/\/|www\.)/) {
+      url = substr(url, 2)
+    }
+    sub(/[.,;:!?)\]}]+$/, "", url)
+    if (url != "" && url !~ /^(https?:\/\/|www\.)$/) {
+      last = url
+    }
+    line = substr(line, RSTART + RLENGTH)
+  }
+}
+
+END {
+  if (last != "") {
+    print last
+    exit 0
+  }
+  exit 1
+}
+'
